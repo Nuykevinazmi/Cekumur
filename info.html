@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>MLBB Region & Username Checker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
+    <h2 class="text-xl font-semibold text-center mb-4">Cek Region & Username MLBB</h2>
+    <form id="form">
+      <label class="block mb-2">
+        <span>User ID:</span>
+        <input id="userID" class="mt-1 block w-full border p-2 rounded" required />
+      </label>
+      <label class="block mb-4">
+        <span>Server ID (Zone):</span>
+        <input id="zoneID" class="mt-1 block w-full border p-2 rounded" required />
+      </label>
+      <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600">
+        Cek Akun
+      </button>
+    </form>
+    <div id="result" class="mt-4 p-3 bg-gray-200 rounded hidden"></div>
+  </div>
+  <script>
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("userID").value.trim();
+      const zone = document.getElementById("zoneID").value.trim();
+      const api = `https://yanjiestore.com/submitt.php?ID=${id}&server=${zone}`;
+      const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(api)}`;
+      document.getElementById("result").classList.add("hidden");
+      try {
+        const resp = await fetch(proxy);
+        const json = await resp.json();
+        const contents = json.contents;
+        const nick = contents.match(/Nickname:\s*([^<\n\r]+)/)?.[1] || "Tidak ditemukan";
+        const negara = contents.match(/Akun Dibuat Negara:\s*([^<\n\r]+)/)?.[1] || "Tidak ditemukan";
+        document.getElementById("result").innerHTML = `
+          <p><strong>Nickname:</strong> ${nick}</p>
+          <p><strong>Daftar di Negara:</strong> ${negara}</p>`;
+      } catch {
+        document.getElementById("result").innerHTML = `<p class="text-red-600">Gagal mengambil data.</p>`;
+      }
+      document.getElementById("result").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
